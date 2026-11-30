@@ -79,9 +79,9 @@ jobs:
           done
 
           # FandolKai
-          wget -q -O /tmp/fandol.zip "https://mirrors.ctan.org/fonts/fandol.zip"
-          unzip -qo /tmp/fandol.zip "fandol/FandolKai-Regular.otf" -d /tmp/
-          cp /tmp/fandol/FandolKai-Regular.otf ~/.local/share/fonts/
+          curl -fsSL --retry 3 \
+            "https://mirrors.ctan.org/obsolete/fonts/fandol/FandolKai-Regular.otf" \
+            -o ~/.local/share/fonts/FandolKai-Regular.otf
 
           # Libertinus Serif — Regular + Bold + Semibold for headings
           wget -q -O /tmp/Libertinus.tar.xz "https://github.com/alerque/libertinus/releases/download/v7.040/Libertinus-7.040.tar.xz"
