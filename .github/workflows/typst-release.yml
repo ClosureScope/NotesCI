@@ -78,10 +78,19 @@ jobs:
               "https://github.com/notofonts/noto-cjk/raw/main/Sans/SubsetOTF/SC/NotoSansSC-${weight}.otf"
           done
 
-          # FandolKai
-          curl -fsSL --retry 3 \
-            "https://mirrors.ctan.org/obsolete/fonts/fandol/FandolKai-Regular.otf" \
-            -o ~/.local/share/fonts/FandolKai-Regular.otf
+          # FandolKai — use fixed mirrors and verify the font before installing it.
+          fandol_path="$RUNNER_TEMP/FandolKai-Regular.otf"
+          fandol_sha256="ea7e7fb4f9b3ac694a68d43946e04d21deed6e8c29a7c2d3081e1a4138f2f827"
+          download_fandol() {
+            curl -fsS --connect-timeout 10 --max-time 30 "$1" -o "$fandol_path" &&
+              printf '%s  %s\n' "$fandol_sha256" "$fandol_path" | sha256sum --check
+          }
+          if ! download_fandol "https://ctan.math.illinois.edu/obsolete/fonts/fandol/FandolKai-Regular.otf" &&
+             ! download_fandol "https://mirrors.mit.edu/CTAN/obsolete/fonts/fandol/FandolKai-Regular.otf"; then
+            echo "::error::Could not download a verified FandolKai font from either mirror"
+            exit 1
+          fi
+          install -m 0644 "$fandol_path" ~/.local/share/fonts/FandolKai-Regular.otf
 
           # Libertinus Serif — Regular + Bold + Semibold for headings
           wget -q -O /tmp/Libertinus.tar.xz "https://github.com/alerque/libertinus/releases/download/v7.040/Libertinus-7.040.tar.xz"
